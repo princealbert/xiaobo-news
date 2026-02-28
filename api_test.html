@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>API Test</title>
+</head>
+<body>
+    <h1>API Test Page</h1>
+    <pre id="output"></pre>
+    <script>
+        async function test() {
+            const output = document.getElementById('output');
+            try {
+                const res = await fetch('/api/news?limit=5');
+                const data = await res.json();
+                output.textContent = JSON.stringify(data, null, 2);
+                console.log('API Test:', data);
+            } catch (e) {
+                output.textContent = 'Error: ' + e;
+                console.error('API Test Error:', e);
+            }
+        }
+        test();
+    </script>
+</body>
+</html>

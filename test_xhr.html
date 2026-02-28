@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Page</title>
+    <script>
+        function test() {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', 'http://127.0.0.1:9000/api/categories', true);
+            xhr.onload = function() {
+                document.body.innerHTML = '<pre>' + xhr.responseText + '</pre>';
+            };
+            xhr.onerror = function() {
+                document.body.innerHTML = 'Error: ' + xhr.status;
+            };
+            xhr.send();
+        }
+    </script>
+</head>
+<body onload="test()">
+    Loading...
+</body>
+</html>

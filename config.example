@@ -1,0 +1,20 @@
+# 晓波智能资讯站 - 配置文件
+# 请复制此文件为 .env 并填入你的 API Key
+
+# ========================================
+# 阿里云百炼 AI 摘要配置
+# ========================================
+# 获取地址: https://bailian.console.aliyun.com/
+DASHSCOPE_API_KEY=sk-your-api-key-here
+
+# 模型选择 (qwen-turbo, qwen-plus, qwen-max)
+AI_MODEL=qwen-turbo
+
+# 摘要最大长度
+AI_SUMMARY_MAX_LENGTH=200
+
+# ========================================
+# Halo CMS 配置 (可选)
+# ========================================
+HALO_URL=http://localhost:8090
+HALO_TOKEN=pat-your-token-here

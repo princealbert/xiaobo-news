@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>晓波智能资讯站</title>
+    <link rel="icon" type="image/jpeg" href="assets/images/logo.jpg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' },
+                        gray: { 50: '#f9fafb', 100: '#f3f4f6', 200: '#e5e7eb', 300: '#d1d5db', 400: '#9ca3af', 500: '#6b7280', 600: '#4b5563', 700: '#374151', 800: '#1f2937', 900: '#111827' }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif']
+                    },
+                    boxShadow: {
+                        card: '0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06)',
+                        'card-hover': '0 10px 25px rgba(99,102,241,0.15), 0 4px 6px rgba(0,0,0,0.05)'
+                    },
+                    spacing: {
+                        'card': '1rem'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 基础样式重置 */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #374151; }
+        
+        /* 分类按钮状态 */
+        .category-btn { transition: all 0.2s ease; }
+        .category-btn:hover { transform: translateY(-1px); }
+        .category-btn:active { transform: translateY(0); }
+        
+        /* 卡片悬停效果 */
+        .news-card { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+        .news-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(99,102,241,0.12); }
+        
+        /* 加载动画 */
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .loading-pulse { animation: pulse 1.5s ease-in-out infinite; }
+        
+        /* 滚动条美化 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #c7d2fe; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a5b4fc; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-100 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg overflow-hidden">
+                        <img src="assets/images/logo.jpg" alt="Molly" class="w-full h-full object-cover">
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-gray-900 tracking-tight">晓波智能资讯站</h1>
+                        <p class="text-xs text-gray-400">AI 驱动的内容聚合平台</p>
+                    </div>
+                </div>
+                
+                <!-- 时间 -->
+                <div class="flex items-center gap-2 text-sm text-gray-500">
+                    <i class="far fa-clock"></i>
+                    <span id="currentTime"></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Layer 1: 专栏分类 -->
+    <section class="bg-white border-b border-gray-100 py-4">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">专栏</span>
+                <div class="h-px bg-gray-100 flex-1"></div>
+            </div>
+            <div class="flex flex-wrap gap-2" id="layer1"></div>
+        </div>
+    </section>
+
+    <!-- 细分标签 -->
+    <section class="bg-gray-50 border-b border-gray-200 py-3">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex items-center gap-2 mb-2">
+                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">细分</span>
+                <div class="h-px bg-gray-200 flex-1"></div>
+            </div>
+            <div class="flex flex-wrap gap-2" id="subcategories"></div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 py-6">
+        <!-- 统计信息 -->
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h2 class="text-lg font-semibold text-gray-800">
+                    <i class="fas fa-newspaper text-primary-500 mr-2"></i>最新资讯
+                </h2>
+                <p class="text-sm text-gray-400 mt-0.5">共 <strong id="total" class="text-primary-600">0</strong> 篇</p>
+            </div>
+            <div class="text-sm text-gray-400" id="currentFilter"></div>
+        </div>
+        
+        <!-- 加载状态 -->
+        <div id="loading" class="flex justify-center py-12">
+            <div class="flex items-center gap-3 text-gray-400">
+                <i class="fas fa-spinner fa-spin text-lg"></i>
+                <span class="text-sm">加载中...</span>
+            </div>
+        </div>
+        
+        <!-- 空状态 -->
+        <div id="empty" class="hidden flex flex-col items-center justify-center py-16 text-gray-400">
+            <i class="fas fa-inbox text-5xl mb-4 text-gray-200"></i>
+            <p>暂无文章</p>
+        </div>
+        
+        <!-- 新闻列表 -->
+        <div id="news" class="flex flex-col gap-4"></div>
+        
+        <!-- 加载更多 -->
+        <div id="loadMore" class="hidden text-center py-8">
+            <button onclick="loadMore()" class="px-6 py-2.5 bg-primary-500 text-white text-sm font-medium rounded-full shadow-lg shadow-primary-500/30 hover:bg-primary-600 hover:shadow-xl transition-all">
+                <i class="fas fa-plus mr-2"></i>加载更多
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-8 mt-8">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <p class="text-sm">
+                <i class="fas fa-robot mr-2"></i>晓波智能资讯站
+            </p>
+            <p class="text-xs mt-2 text-gray-600">Powered by RSS Aggregation & AI</p>
+        </div>
+    </footer>
+
+    <script>
+    (function() {
+        // ========== 配置 ==========
+        var API_BASE = window.location.origin;
+        var ITEMS_PER_PAGE = 15;
+        
+        var LAYER1 = [];
+        var LAYER1_ICONS = {
+            '全部': '📰',
+            '今日重大事件': '🔥',
+            '智能金融速递': '💼',
+            '营商趋势洞察': '🔍',
+            '津城宏观政策': '📜',
+            'AI科技': '🤖',
+            '科技产业': '💻',
+            '消费电子': '📱',
+            '创业投资': '🚀'
+        };
+        
+        // 从API动态加载分类
+        function loadLayer1FromCategories() {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', API_BASE + '/api/categories', true);
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    var data = JSON.parse(xhr.responseText);
+                    LAYER1 = [{name: '全部', icon: '📰'}];
+                    data.data.forEach(function(c) {
+                        LAYER1.push({
+                            name: c.name,
+                            icon: LAYER1_ICONS[c.name] || '📄'
+                        });
+                    });
+                }
+            };
+            xhr.send();
+        }
+        
+        // ========== 状态 ==========
+        var state = {
+            category: null,
+            sub_category: null,
+            page: 1,
+            loading: false,
+            hasMore: true
+        };
+        
+        // ========== DOM ==========
+        var els = {
+            layer1: document.getElementById('layer1'),
+            subcategories: document.getElementById('subcategories'),
+            news: document.getElementById('news'),
+            total: document.getElementById('total'),
+            loading: document.getElementById('loading'),
+            empty: document.getElementById('empty'),
+            loadMore: document.getElementById('loadMore'),
+            filter: document.getElementById('currentFilter')
+        };
+        
+        // ========== 工具函数 ==========
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            // 格式: 2026-02-10T18:00
+            var match = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (match) {
+                return match[1] + '-' + match[2] + '-' + match[3];
+            }
+            return dateStr;
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            var div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // ========== 创建分类按钮 ==========
+        function createCategoryBtns(items, container, counts, type) {
+            container.innerHTML = '';
+            
+            items.forEach(function(item) {
+                var count = counts[item.name] || 0;
+                if (item.name === '全部' || count > 0) {
+                    var btn = document.createElement('button');
+                    var isActive = (item.name === '全部' && !state.category) || 
+                                   (item.name === state.category);
+                    
+                    btn.className = 'category-btn px-4 py-1.5 text-sm font-medium rounded-full transition-all';
+                    btn.dataset.name = item.name;
+                    btn.innerHTML = item.icon + ' ' + item.name + 
+                        (item.name !== '全部' ? ' <span class="text-xs opacity-60 ml-1">(' + count + ')</span>' : '');
+                    
+                    if (isActive) {
+                        btn.className += ' bg-primary-500 text-white shadow-lg shadow-primary-500/30';
+                    } else {
+                        btn.className += ' bg-white text-gray-600 border border-gray-200 hover:border-primary-300 hover:text-primary-600';
+                    }
+                    
+                    btn.onclick = function() {
+                        state.category = item.name === '全部' ? null : item.name;
+                        state.page = 1;
+                        els.news.innerHTML = '';
+                        els.loadMore.classList.add('hidden');
+                        updateActiveBtns();
+                        loadCategories(); // 刷新计数
+                        loadNews();
+                    };
+                    
+                    container.appendChild(btn);
+                }
+            });
+        }
+        
+        function updateActiveBtns() {
+            els.layer1.querySelectorAll('.category-btn').forEach(function(btn) {
+                var isActive = (btn.dataset.name === '全部' && !state.category) || 
+                               (btn.dataset.name === state.category);
+                if (isActive) {
+                    btn.className = 'category-btn px-4 py-1.5 text-sm font-medium rounded-full bg-primary-500 text-white shadow-lg shadow-primary-500/30 transition-all';
+                } else {
+                    btn.className = 'category-btn px-4 py-1.5 text-sm font-medium rounded-full bg-white text-gray-600 border border-gray-200 hover:border-primary-300 hover:text-primary-600 transition-all';
+                }
+            });
+            
+            // 更新筛选标签
+            if (state.category) {
+                var icon = '';
+                LAYER1.forEach(function(i) { if(i.name === state.category) icon = i.icon; });
+                els.filter.innerHTML = '<i class="fas fa-filter mr-1"></i>' + icon + ' ' + state.category;
+            } else {
+                els.filter.innerHTML = '';
+            }
+        }
+        
+        // ========== 创建新闻卡片 ==========
+        function createNewsCard(article) {
+            var card = document.createElement('article');
+            card.className = 'news-card bg-white rounded-xl border border-gray-100 p-5 cursor-pointer hover:border-primary-200';
+            card.style.cursor = 'pointer';
+            
+            card.innerHTML = 
+                '<div class="flex items-start justify-between gap-4">' +
+                    '<div class="flex-1 min-w-0">' +
+                        // 分类标签
+                        '<div class="flex items-center gap-2 mb-2">' +
+                            '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-50 text-primary-700">' +
+                                '<i class="fas fa-tag mr-1 text-xs"></i>' + escapeHtml(article.category || '未分类') +
+                            '</span>' +
+                            '<span class="text-xs text-gray-400">' +
+                                '<i class="far fa-clock mr-1"></i>' + formatDate(article.publish_date) +
+                            '</span>' +
+                        '</div>' +
+                        // 标题
+                        '<h3 class="text-lg font-semibold text-gray-900 mb-2 leading-snug hover:text-primary-600 transition-colors">' + escapeHtml(article.title) + '</h3>' +
+                        // 摘要
+                        '<p class="text-gray-500 text-sm line-clamp-2 mb-3">' + escapeHtml(article.summary || '') + '</p>' +
+                        // 来源和时间
+                        '<div class="flex items-center gap-3 text-xs text-gray-400">' +
+                            '<span class="flex items-center">' +
+                                '<i class="fas fa-user mr-1"></i>' + escapeHtml(article.author || '未知来源') +
+                            '</span>' +
+                        '</div>' +
+                    '</div>' +
+                    // 箭头
+                    '<div class="flex-shrink-0 text-gray-300">' +
+                        '<i class="fas fa-chevron-right"></i>' +
+                    '</div>' +
+                '</div>';
+            
+            card.onclick = function() {
+                if (article.link) {
+                    window.open(article.link, '_blank');
+                }
+            };
+            
+            return card;
+        }
+        
+        // ========== API 调用 ==========
+        function loadCategories() {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', API_BASE + '/api/categories', true);
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    var data = JSON.parse(xhr.responseText);
+                    var counts = {};
+                    data.data.forEach(function(c) { counts[c.name] = c.count; });
+                    
+                    createCategoryBtns(LAYER1, els.layer1, counts, 1);
+                }
+            };
+            xhr.send();
+            
+            // 加载细分类别
+            var xhr2 = new XMLHttpRequest();
+            xhr2.open('GET', API_BASE + '/api/subcategories', true);
+            xhr2.onload = function() {
+                if (xhr2.status === 200) {
+                    var data = JSON.parse(xhr2.responseText);
+                    createSubCategoryBtns(data.data);
+                }
+            };
+            xhr2.send();
+        }
+        
+        // 创建细分按钮
+        function createSubCategoryBtns(categories) {
+            var counts = {};
+            categories.forEach(function(c) { counts[c.name] = c.count; });
+            
+            var container = els.subcategories;
+            container.innerHTML = '';
+            
+            // 全部按钮
+            var allBtn = document.createElement('button');
+            allBtn.className = 'sub-cat-btn px-3 py-1 text-xs font-medium rounded-full bg-primary-500 text-white';
+            allBtn.textContent = '全部';
+            allBtn.onclick = function() { selectSubCategory(null); };
+            container.appendChild(allBtn);
+            
+            // 其他分类按钮（只显示有内容的）
+            categories.forEach(function(c) {
+                if (c.count > 5) {  // 只显示超过5篇的分类
+                    var btn = document.createElement('button');
+                    btn.className = 'sub-cat-btn px-3 py-1 text-xs font-medium rounded-full bg-white text-gray-600 border border-gray-200 hover:border-primary-300';
+                    btn.textContent = c.name + ' (' + c.count + ')';
+                    btn.onclick = function() { selectSubCategory(c.name); };
+                    container.appendChild(btn);
+                }
+            });
+        }
+        
+        function selectSubCategory(sub_category) {
+            state.sub_category = sub_category;
+            state.page = 1;
+            
+            // 更新按钮状态
+            var buttons = els.subcategories.querySelectorAll('.sub-cat-btn');
+            buttons.forEach(function(btn) {
+                if ((sub_category === null && btn.textContent === '全部') || 
+                    (sub_category !== null && btn.textContent.startsWith(sub_category))) {
+                    btn.className = 'sub-cat-btn px-3 py-1 text-xs font-medium rounded-full bg-primary-500 text-white';
+                } else {
+                    btn.className = 'sub-cat-btn px-3 py-1 text-xs font-medium rounded-full bg-white text-gray-600 border border-gray-200 hover:border-primary-300';
+                }
+            });
+            
+            loadNews(false);
+        }
+        
+        function loadNews(isLoadMore) {
+            if (state.loading) return;
+            state.loading = true;
+            
+            if (!isLoadMore) {
+                els.loading.classList.remove('hidden');
+                els.empty.classList.add('hidden');
+            }
+            
+            var url = API_BASE + '/api/news?page=' + state.page + '&limit=' + ITEMS_PER_PAGE;
+            if (state.category) {
+                url += '&category=' + encodeURIComponent(state.category);
+            }
+            if (state.sub_category) {
+                url += '&sub_category=' + encodeURIComponent(state.sub_category);
+            }
+            
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', url, true);
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    var data = JSON.parse(xhr.responseText);
+                    var total = data.pagination ? data.pagination.total : 0;
+                    els.total.textContent = total;
+                    
+                    if (!isLoadMore) {
+                        els.news.innerHTML = '';
+                    }
+                    
+                    if (data.data && data.data.length > 0) {
+                        data.data.forEach(function(article) {
+                            els.news.appendChild(createNewsCard(article));
+                        });
+                        
+                        if (data.data.length >= ITEMS_PER_PAGE) {
+                            els.loadMore.classList.remove('hidden');
+                        } else {
+                            els.loadMore.classList.add('hidden');
+                        }
+                        els.empty.classList.add('hidden');
+                    } else {
+                        els.empty.classList.remove('hidden');
+                        els.loadMore.classList.add('hidden');
+                    }
+                    state.loading = false;
+                    els.loading.classList.add('hidden');
+                }
+            };
+            xhr.onerror = function() {
+                state.loading = false;
+                els.loading.classList.add('hidden');
+                console.error('加载失败');
+            };
+            xhr.send();
+        }
+        
+        // ========== 全局函数 ==========
+        window.loadMore = function() {
+            if (!state.loading) {
+                state.page++;
+                loadNews(true);
+            }
+        };
+        
+        // ========== 更新时间 ==========
+        function updateTime() {
+            var now = new Date();
+            document.getElementById('currentTime').textContent = 
+                now.toLocaleTimeString('zh-CN', {hour: '2-digit', minute: '2-digit'});
+        }
+        updateTime();
+        setInterval(updateTime, 60000);
+        
+        // ========== 初始化 ==========
+        // 先加载分类，再渲染
+        loadLayer1FromCategories();
+        
+        // 等待LAYER1加载完成后再显示新闻
+        var initInterval = setInterval(function() {
+            if (LAYER1.length > 1) {
+                clearInterval(initInterval);
+                loadCategories();
+                loadNews();
+            }
+        }, 50);  // 每50ms检查一次
+    })();
+    </script>
+</body>
+</html>
