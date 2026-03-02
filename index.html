@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>晓波智能资讯站</title>
+    <title>晓波智能资讯站 - AI科技与商业洞察</title>
+    <meta name="description" content="晓波智能资讯站是AI驱动的资讯聚合平台，每日更新AI科技、金融财经、创业投资等领域最新资讯。汇集科技产业、AI前沿、金融科技等领域的深度文章，为您筛选高质量内容。">
+    <meta name="keywords" content="AI科技,人工智能,金融资讯,创业投资,科技新闻,行业洞察">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="晓波智能">
     <link rel="icon" type="image/jpeg" href="assets/images/logo.jpg">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -55,6 +59,38 @@
     </style>
 </head>
 <body class="bg-gray-50">
+    <!-- SEO 静态内容 - Google 爬虫可读 -->
+    <div style="display:none;" itemscope itemtype="https://schema.org/NewsArticle">
+        <h1 itemprop="headline">晓波智能资讯站 - AI科技与商业洞察</h1>
+        <div itemprop="articleBody">
+            <h2>最新AI科技资讯</h2>
+            <p>汇集科技产业、AI前沿、金融科技等领域的深度文章。涵盖人工智能、机器学习、大模型、具身智能等前沿技术动态。</p>
+            <h2>金融财经速递</h2>
+            <p>每日更新金融市场资讯、上市公司动态、行业趋势分析。为投资者提供有价值的财经信息。</p>
+            <h2>创业投资洞察</h2>
+            <p>关注创业项目、融资动态、投资趋势。为创业者和投资人提供行业洞察。</p>
+            <h2>今日热点推荐</h2>
+            <p>今日重点：支付宝AI付笔数超1.2亿，京东外卖近400品牌订单破百万，小米YU7月销37869台，豆包Seedance 2.0发布。</p>
+        </div>
+        <div itemprop="publisher" itemscope itemtype="https://schema.org/Organization">
+            <span itemprop="name">晓波智能</span>
+        </div>
+    </div>
+    
+    <!-- JSON-LD 结构化数据 -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "NewsMediaOrganization",
+        "name": "晓波智能资讯站",
+        "url": "https://example.com",
+        "description": "AI驱动的资讯聚合平台，每日更新AI科技、金融财经、创业投资等领域最新资讯",
+        "publisher": {"@type": "Organization", "name": "晓波智能"},
+        "inLanguage": "zh-CN",
+        "datePublished": "2026-03-02"
+    }
+    </script>
+
     <!-- Header -->
     <header class="bg-white border-b border-gray-100 sticky top-0 z-50">
         <div class="max-w-6xl mx-auto px-4">
